@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Physio BMI App - Flask + Vue</title>
+
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <!-- Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    /* === THEME VARIABLES === */
+    :root {
+      --primary: #1e5631;             /* deeper forest green */
+      --accent: #ff6347;
+      --gradient: linear-gradient(90deg, #1e5631, #2e8b57);
+      --light-bg: #f5f9f6;
+      --card-bg: rgba(255,255,255,0.95);
+      --shadow: 0 4px 18px rgba(0,0,0,0.08);
+      --radius: 14px;
+      --transition: all 0.3s ease;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: var(--light-bg);
+      margin: 0;
+      color: #1a1a1a;
+    }
+
+    /* === NAVBAR === */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--gradient);
+      color: white;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .navbar h3 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+      letter-spacing: 0.4px;
+    }
+
+    /* --- nav links --- */
+    .nav-links {
+      display: flex;
+      gap: 14px;
+    }
+
+    .nav-links button {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.95);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: var(--transition);
+    }
+
+    .nav-links button:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateY(-1px);
+    }
+
+    /* active look (optional future use)
+    .nav-links button.active {
+      background: rgba(255,255,255,0.25);
+      box-shadow: inset 0 0 6px rgba(255,255,255,0.3);
+    } */
+
+    /* === HAMBURGER === */
+    .hamburger {
+      display: none;
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* === MOBILE MENU === */
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      background: var(--gradient);
+      padding: 10px 24px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .mobile-menu button {
+      background: none;
+      border: none;
+      color: white;
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 0;
+      font-size: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.25);
+      transition: var(--transition);
+    }
+
+    .mobile-menu button:last-child { border-bottom: none; }
+    .mobile-menu button:hover { opacity: 0.85; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === RESPONSIVE NAV === */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: block; }
+      .mobile-menu { display: flex; }
+      .mobile-menu.hidden { display: none; }
+    }
+
+    /* === CARD + CONTENT === */
+    main {
+      padding: 30px 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      margin-top: 20px;
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      transition: var(--transition);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(46,139,87,0.2);
+    }
+
+    button.calc-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    button.calc-btn:hover {
+      background: #184f2a;
+    }
+
+    .result-box {
+      margin-top: 15px;
+      padding: 10px 15px;
+      background: rgba(46,139,87,0.08);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+    }
+
+    .muted {
+      color: #555;
+      font-size: 14px;
+    }
+  </style>
+
+</head>
+<body>
+
+{% raw %}
+<div id="app">
+  <!-- Navbar -->
+  <header class="navbar">
+    <h3><i class="bi bi-heart-pulse-fill"></i> Physio BMI App</h3>
+
+    <div class="nav-links">
+      <button v-for="page in pages" :key="page" @click="current=page" :class="{active: current===page}">
+        {{ page }}
+      </button>
+    </div>
+
+    <button class="hamburger" @click="toggleMobile">
+      <i v-if="!mobileOpen" class="bi bi-list"></i>
+      <i v-else class="bi bi-x-lg"></i>
+    </button>
+  </header>
+
+  <!-- Mobile Dropdown -->
+  <div class="mobile-menu" :class="{ hidden: !mobileOpen }">
+    <button v-for="page in pages" :key="'m-'+page" @click="selectPage(page)">
+      {{ page }}
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <main>
+    <!-- BMI -->
+    <section v-if="current==='BMI Calculator'">
+      <div class="card">
+        <h2>⚖️ BMI Calculator</h2>
+        <p class="muted">Check your Body Mass Index and get instant advice.</p>
+
+        <div class="input-group">
+          <label>Height (cm)</label>
+          <input v-model="bmi.height" type="number">
+        </div>
+        <div class="input-group">
+          <label>Weight (kg)</label>
+          <input v-model="bmi.weight" type="number">
+        </div>
+        <button class="calc-btn" @click="fetchBMI">Calculate</button>
+
+        <div v-if="bmi.result" class="result-box">
+          <p><b>Your BMI:</b> {{ bmi.result.bmi }}</p>
+          <p><b>Category:</b> {{ bmi.result.category }}</p>
+          <p>{{ bmi.result.advice }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TDEE -->
+    <section v-if="current==='TDEE Calculator'">
+      <div class="card">
+        <h2>🔥 TDEE Calculator</h2>
+        <p class="muted">Estimate how many calories you burn per day.</p>
+
+        <div class="input-group"><label>Gender</label><select v-model="tdee.gender"><option>Male</option><option>Female</option></select></div>
+        <div class="input-group"><label>Age</label><input v-model="tdee.age" type="number"></div>
+        <div class="input-group"><label>Height (cm)</label><input v-model="tdee.height" type="number"></div>
+        <div class="input-group"><label>Weight (kg)</label><input v-model="tdee.weight" type="number"></div>
+        <div class="input-group"><label>Activity Level</label><select v-model="tdee.activity">
+          <option>Sedentary</option><option>Lightly Active</option><option>Moderately Active</option>
+          <option>Very Active</option><option>Super Active</option></select></div>
+
+        <button class="calc-btn" @click="fetchTDEE">Calculate</button>
+
+        <div v-if="tdee.result" class="result-box">
+          <p><b>BMR:</b> {{ tdee.result.bmr }} kcal/day</p>
+          <p><b>TDEE:</b> {{ tdee.result.tdee }} kcal/day</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calorie -->
+    <section v-if="current==='Calorie Calculator'">
+      <div class="card">
+        <h2>🍎 Calorie Calculator</h2>
+        <p class="muted">Plan your calorie and macronutrient goals effectively.</p>
+
+        <div class="input-group"><label>TDEE</label><input v-model="calorie.tdee" type="number"></div>
+        <div class="input-group"><label>Goal</label><select v-model="calorie.goal"><option>Maintain</option><option>Lose</option><option>Gain</option></select></div>
+        <button class="calc-btn" @click="fetchCalorie">Calculate</button>
+
+        <div v-if="calorie.result" class="result-box">
+          <p><b>Calories:</b> {{ calorie.result.target_calories }} kcal/day</p>
+          <p>Protein: {{ calorie.result.protein_g }}g | Carbs: {{ calorie.result.carb_g }}g | Fats: {{ calorie.result.fat_g }}g</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      pages: ['BMI Calculator','TDEE Calculator','Calorie Calculator'],
+      current: 'BMI Calculator',
+      mobileOpen: false,
+      bmi: { height: 170, weight: 65, result: null },
+      tdee: { gender:'Male', age:25, height:170, weight:65, activity:'Sedentary', result:null },
+      calorie: { tdee:null, goal:'Maintain', result:null }
+    };
+  },
+  methods: {
+    toggleMobile() { this.mobileOpen = !this.mobileOpen; },
+    selectPage(page) { this.current = page; this.mobileOpen = false; },
+    async fetchBMI() {
+      const res = await fetch('/api/bmi', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ height:this.bmi.height, weight:this.bmi.weight }) });
+      this.bmi.result = await res.json();
+    },
+    async fetchTDEE() {
+      const res = await fetch('/api/tdee', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(this.tdee) });
+      this.tdee.result = await res.json();
+    },
+    async fetchCalorie() {
+      const res = await fetch('/api/calorie', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(this.calorie) });
+      this.calorie.result = await res.json();
+    }
+  }
+}).mount('#app');
+</script>
+{% endraw %}
+</body>
+</html>

@@ -1,0 +1,5 @@
+myfit_3.12/
+__pycache__/
+*.pyc
+.env
+.vscode/
